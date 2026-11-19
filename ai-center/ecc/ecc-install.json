@@ -4,7 +4,11 @@
   "profile": "minimal",
   "include": [
     "lang:python",
-    "capability:security"
+    "lang:c",
+    "lang:cpp",
+    "framework:vue",
+    "capability:security",
+    "capability:optimization"
   ],
   "exclude": []
 }
