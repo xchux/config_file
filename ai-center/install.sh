@@ -45,6 +45,9 @@ claude() {
   link "$SRC/claude/settings.json" "$HOME/.claude/settings.json"
   link "$SRC/claude/CLAUDE.md"     "$HOME/.claude/CLAUDE.md"
   link_dir_items "$SRC/skills"         "$HOME/.claude/skills"
+  # Global ruff fallback (used only when a project has no ruff config) so the
+  # py_guard PostToolUse hook enforces the same rules everywhere.
+  link "$(dirname "$SRC")/ruff/ruff.toml" "$HOME/.config/ruff/ruff.toml"
   # User-scope MCP lives in ~/.claude.json (managed by the CLI), so register via CLI.
   # `command` / `type -P`: this function is itself named claude; a bare `claude` recurses.
   if type -P claude >/dev/null; then

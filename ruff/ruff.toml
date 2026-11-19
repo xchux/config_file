@@ -14,8 +14,6 @@ target-version = "py312"
 # McCabe complexity (`C901`) by default.
 select = ["F", "E", "W", "C90", "I", "N", "ANN", "UP", "S", "B", "A", "C4", "RET", "SLF", "SIM", "TID", "TD", "PLC", "PLE", "PLR", "PLW", "TRY", "FLY", "RUF"]
 ignore = [
-  "ANN101", # Missing type annotation for {name} in method
-  "ANN102", # Missing type annotation for {name} in classmethod
   "COM812", # conflict
   "CPY",    # no copyright notices
   "D203",   # `one-blank-line-before-class` (D203) and `no-blank-line-before-class` (D211) are incompatible
@@ -25,6 +23,7 @@ ignore = [
   "D401",   # The first line of docstring should be in imperative mood
   "DOC",    # no support for restructuredtext
   "S104",   # Possible binding to all interfaces
+  "S603",   # flags every subprocess call, even with a fixed argv
   "I002",   # Missing required import: `from __future__ import annotations`
   "PTH",    # `os.path` unusable
   "T201",   # `print` found
@@ -45,6 +44,10 @@ exclude = []
 
 # Allow unused variables when underscore-prefixed.
 dummy-variable-rgx = "^(_+|(_+[a-zA-Z0-9_]*[a-zA-Z0-9]+?))$"
+
+[lint.per-file-ignores]
+"**/test_*.py" = ["S101", "PLR2004", "ANN201"]
+"**/tests/**" = ["S101", "PLR2004", "ANN201"]
 
 [format]
 # Like Black, use double quotes for strings.

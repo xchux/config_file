@@ -24,7 +24,8 @@ ai-center/
 │   └── python-testing/              # pytest / TDD / fixtures / mocking 測試實踐（ECC）
 ├── agents/codex/*.toml       # Codex subagents（~/.codex/agents；ECC Codex plugin 不含 agents）
 ├── claude/                   # Claude Code
-│   ├── settings.json         #   ~/.claude/settings.json（權限、ruff hook）
+│   ├── settings.json         #   ~/.claude/settings.json（權限、hooks）
+│   ├── hooks/py_guard.py     #   PostToolUse: ruff 修不掉的錯誤回報給 agent；Stop: 改過 .py 就跑 pytest，失敗擋下
 │   ├── CLAUDE.md             #   ~/.claude/CLAUDE.md（@import AGENTS.md）
 │   └── mcp.json              #   .mcp.json 格式；install.sh 以 `claude mcp add-json -s user` 註冊
 ├── codex/config.toml         # ~/.codex/config.toml（Codex 只支援 TOML）
@@ -100,6 +101,9 @@ ECC 不複製進本 repo，由各 AI 原生機制安裝；升級只改 `ECC_VERS
 - **Codex 沒有 JSON 設定**：官方只吃 `config.toml`。
 - **VS Code 系 IDE 共用 settings**：Cursor、Antigravity 都是 VS Code fork，`ide/vscode/settings.json` 可直接貼到它們的 User settings（WSL 下位於 Windows 端 `%APPDATA%\<Code|Cursor|Antigravity>\User\settings.json`）。
 - **新增 MCP server**：先改 `mcp/servers.json`，再同步到 `claude/mcp.json`、`codex/config.toml`、`ide/*/` 各檔（注意欄位名差異，見上表）；agy 由 `install.sh` 直接讀 `mcp/servers.json`，免改。
+- **規則優先做成檢查**（Lauren Tan / pstack 思路）：能機械判斷的規則放 ruff / hook / 測試，`AGENTS.md` 只留需要判斷力的部分。
+  `claude/hooks/py_guard.py` 依專案 ruff config 檢查（無則用 `~/.config/ruff/ruff.toml` ← `../ruff/ruff.toml`，由 `install.sh claude` 連結），
+  Stop 時最多擋 3 次避免卡死；暫停用 `PY_GUARD_DISABLE=1`。測試：`uvx pytest claude/hooks`。
 - **新增 skill**：在 `skills/<name>/SKILL.md` 加 frontmatter（`name`、`description`），重跑 `./install.sh`。
 - **Vendored skills 來源**：
   - `skills/acquire-codebase-knowledge`：來自 [github/awesome-copilot](https://github.com/github/awesome-copilot)
