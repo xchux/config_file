@@ -4,6 +4,10 @@
     "commit": "",
     "pr": ""
   },
+  "env": {
+    "ECC_GATEGUARD": "off",
+    "ECC_DISABLED_MCPS": "chrome-devtools"
+  },
   "permissions": {
     "allow": [
       "Bash(git status:*)",
@@ -68,20 +72,13 @@
     ]
   },
   "enabledPlugins": {
-    "ecc@ecc": true,
-    "andrej-karpathy-skills@karpathy-skills": true
+    "ecc@ecc": true
   },
   "extraKnownMarketplaces": {
     "ecc": {
       "source": {
         "source": "git",
         "url": "https://github.com/affaan-m/ECC.git"
-      }
-    },
-    "karpathy-skills": {
-      "source": {
-        "source": "github",
-        "repo": "forrestchang/andrej-karpathy-skills"
       }
     }
   },
