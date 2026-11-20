@@ -36,6 +36,8 @@ link_dir_items() { # link each child of <src_dir> into <dest_dir>
 }
 
 common() {
+  # Regenerate agy / Cursor rules from AGENTS.md before anything links them.
+  run python3 "$SRC/tools/sync_rules.py"
   link "$SRC" "$HOME/.config/ai-center"
   # Shared Agent Skills path (Codex reads ~/.agents/skills)
   link_dir_items "$SRC/skills" "$HOME/.agents/skills"
