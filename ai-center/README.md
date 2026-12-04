@@ -10,7 +10,8 @@ ai-center/
 ├── mcp/servers.json          # MCP server 清單（canonical）：context7 / sequential-thinking / playwright / fetch / github / brave-search
 ├── skills/                   # 個人 Agent Skills（ECC 沒有的才放這裡）
 │   ├── acquire-codebase-knowledge/  # 產出 docs/codebase/ 七份文件（vendored，見下方來源）
-│   └── system-design-diagram/       # Mermaid 架構 / 系統設計圖
+│   ├── system-design-diagram/       # Mermaid 架構 / 系統設計圖
+│   └── presentation-deck/           # 簡報：先選 PPTX / HTML 與模板；原生形狀流程圖（scripts/pptx_kit.py）
 ├── agents/codex/*.toml       # Codex subagents（~/.codex/agents；ECC Codex plugin 不含 agents）
 ├── claude/                   # Claude Code
 │   ├── settings.json         #   ~/.claude/settings.json（權限、ruff hook）
