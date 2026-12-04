@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Deck title</title>
+<style>
+  /* ---- Design tokens: change only these to apply a template / brand ---- */
+  :root {
+    --primary: #1e3a8a;
+    --accent: #f59e0b;
+    --text: #0f172a;
+    --muted: #64748b;
+    --bg: #ffffff;
+    --panel: #f1f5f9;
+    --font-head: "Aptos", "Segoe UI", "Microsoft JhengHei", system-ui, sans-serif;
+    --font-body: "Aptos", "Segoe UI", "Microsoft JhengHei", system-ui, sans-serif;
+    --stage-w: 1920px;
+    --stage-h: 1080px;
+    --pad: 96px;
+  }
+
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; background: #111; overflow: hidden; }
+
+  .deck { position: absolute; top: 50%; left: 50%; width: var(--stage-w); height: var(--stage-h);
+          transform-origin: center center; }
+  .slide { position: absolute; inset: 0; display: none; flex-direction: column;
+           padding: var(--pad); background: var(--bg); color: var(--text);
+           font: 36px/1.4 var(--font-body); overflow: hidden; }
+  .slide.active { display: flex; }
+
+  h1, h2 { font-family: var(--font-head); color: var(--primary); margin: 0 0 48px; line-height: 1.15; }
+  h1 { font-size: 88px; }
+  h2 { font-size: 68px; }
+  p, li { max-width: 1500px; }
+  ul { margin: 0; padding-left: 1.2em; }
+  li { margin: 0 0 24px; }
+  li::marker { color: var(--accent); }
+  .muted, .caption { color: var(--muted); }
+
+  .slide[data-type="cover"], .slide[data-type="section"] { justify-content: center; }
+  .slide[data-type="cover"] { background: var(--primary); }
+  .slide[data-type="cover"] h1, .slide[data-type="cover"] p { color: #fff; }
+
+  .cols { display: grid; grid-template-columns: 1fr 1fr; gap: 80px; flex: 1; }
+  .card { background: var(--panel); border-radius: 24px; padding: 48px; }
+  .big { font: 700 200px/1 var(--font-head); color: var(--accent); }
+
+  table { border-collapse: collapse; width: 100%; font-size: 32px; }
+  th, td { padding: 20px 28px; text-align: left; border-bottom: 2px solid var(--panel); }
+  thead th { background: var(--primary); color: #fff; }
+  tbody tr:nth-child(even) { background: var(--panel); }
+
+  .notes { display: none; }
+  body.show-notes .slide.active .notes {
+    display: block; position: absolute; left: 0; right: 0; bottom: 0; max-height: 40%;
+    overflow: auto; padding: 24px var(--pad); background: rgba(15, 23, 42, .92); color: #e2e8f0;
+    font-size: 28px; }
+
+  .pageno { position: absolute; right: var(--pad); bottom: 40px; font-size: 24px; color: var(--muted); }
+
+  @media print {
+    @page { size: 1920px 1080px; margin: 0; }
+    html, body { background: none; overflow: visible; height: auto; }
+    .deck { position: static; transform: none !important; }
+    .slide { display: flex !important; position: relative; width: var(--stage-w);
+             height: var(--stage-h); break-after: page; }
+    .notes { display: none !important; }
+  }
+</style>
+</head>
+<body>
+<main class="deck" id="deck">
+
+  <section class="slide" data-type="cover">
+    <h1>Action title for the whole talk</h1>
+    <p>Presenter · Team · Date</p>
+    <aside class="notes">Opening line. Why this matters to this audience.</aside>
+  </section>
+
+  <section class="slide" data-type="bullets">
+    <h2>Q3 revenue grew 20% on the new product line</h2>
+    <ul>
+      <li>New line drove 70% of the growth</li>
+      <li>Churn flat at 2.1%</li>
+      <li>EMEA lagged: pipeline slipped to Q4</li>
+    </ul>
+    <aside class="notes">Source: finance dashboard. Explain the EMEA slip if asked.</aside>
+  </section>
+
+  <section class="slide" data-type="big-number">
+    <h2>One number carries the story</h2>
+    <div class="big">20%</div>
+    <p class="caption">Quarter-over-quarter revenue growth</p>
+    <aside class="notes">Pause after the number.</aside>
+  </section>
+
+  <section class="slide" data-type="diagram">
+    <h2>Orders are validated before payment is captured</h2>
+    <svg viewBox="0 0 1728 400" width="1728" height="400" role="img" aria-label="Order flow">
+      <defs>
+        <marker id="arrow" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="8" markerHeight="8" orient="auto">
+          <path d="M0,0 L10,5 L0,10 z" fill="#475569"/>
+        </marker>
+      </defs>
+      <g font-size="30" text-anchor="middle" dominant-baseline="middle" fill="#0f172a">
+        <rect x="0" y="150" width="300" height="100" rx="50" fill="#e0e7ff"/>
+        <text x="150" y="200">Order received</text>
+        <polygon points="560,110 710,200 560,290 410,200" fill="#fef3c7"/>
+        <text x="560" y="200">Stock OK?</text>
+        <rect x="820" y="150" width="300" height="100" fill="#e2e8f0"/>
+        <text x="970" y="200">Capture payment</text>
+        <rect x="1230" y="150" width="300" height="100" rx="50" fill="#e0e7ff"/>
+        <text x="1380" y="200">Confirmed</text>
+      </g>
+      <g stroke="#475569" stroke-width="3" marker-end="url(#arrow)">
+        <line x1="300" y1="200" x2="410" y2="200"/>
+        <line x1="710" y1="200" x2="820" y2="200"/>
+        <line x1="1120" y1="200" x2="1230" y2="200"/>
+      </g>
+      <text x="765" y="180" font-size="26" text-anchor="middle" fill="#64748b">Yes</text>
+    </svg>
+    <aside class="notes">Walk left to right. The "No" branch is on the next slide.</aside>
+  </section>
+
+</main>
+
+<script>
+(() => {
+  const deck = document.getElementById("deck");
+  const slides = [...deck.querySelectorAll(".slide")];
+  let current = 0;
+
+  slides.forEach((s, i) => {
+    const n = document.createElement("div");
+    n.className = "pageno";
+    n.textContent = `${i + 1} / ${slides.length}`;
+    s.appendChild(n);
+  });
+
+  const fit = () => {
+    const scale = Math.min(innerWidth / deck.offsetWidth, innerHeight / deck.offsetHeight);
+    deck.style.transform = `translate(-50%, -50%) scale(${scale})`;
+  };
+
+  const show = (i) => {
+    current = Math.max(0, Math.min(slides.length - 1, i));
+    slides.forEach((s, k) => s.classList.toggle("active", k === current));
+    history.replaceState(null, "", `#/${current + 1}`);
+  };
+
+  const fromHash = () => {
+    const n = parseInt(location.hash.replace("#/", ""), 10);
+    show(Number.isFinite(n) ? n - 1 : 0);
+  };
+
+  addEventListener("keydown", (e) => {
+    const next = ["ArrowRight", "PageDown", " ", "Enter"];
+    const prev = ["ArrowLeft", "PageUp", "Backspace"];
+    if (next.includes(e.key)) show(current + 1);
+    else if (prev.includes(e.key)) show(current - 1);
+    else if (e.key === "Home") show(0);
+    else if (e.key === "End") show(slides.length - 1);
+    else if (e.key.toLowerCase() === "n") document.body.classList.toggle("show-notes");
+    else if (e.key.toLowerCase() === "f") {
+      (document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen())
+        .catch((err) => console.warn("fullscreen unavailable:", err));
+    } else return;
+    e.preventDefault();
+  });
+  deck.addEventListener("click", (e) => show(current + (e.clientX > innerWidth / 2 ? 1 : -1)));
+  addEventListener("resize", fit);
+  addEventListener("hashchange", fromHash);
+
+  fit();
+  fromHash();
+})();
+</script>
+</body>
+</html>
