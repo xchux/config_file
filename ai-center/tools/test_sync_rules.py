@@ -5,7 +5,6 @@ from __future__ import annotations
 from pathlib import Path
 
 import pytest
-
 import sync_rules
 
 AGENTS = "# Title\n\nPreamble.\n\n## A\n- one\n\n## B\n- two\n"

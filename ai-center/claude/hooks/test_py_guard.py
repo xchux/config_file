@@ -8,9 +8,8 @@ import sys
 import tempfile
 from pathlib import Path
 
-import pytest
-
 import py_guard
+import pytest
 
 needs_ruff = pytest.mark.skipif(py_guard.ruff_cmd() is None, reason="ruff/uvx missing")
 SESSION = {"session_id": "s1"}
