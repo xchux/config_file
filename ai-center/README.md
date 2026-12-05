@@ -8,17 +8,30 @@
 ai-center/
 ├── AGENTS.md                 # 共用全域指令（所有工具共用的單一來源）
 ├── mcp/servers.json          # MCP server 清單（canonical）：context7 / sequential-thinking / playwright / fetch / github / brave-search
-├── skills/                   # 個人 Agent Skills（ECC 沒有的才放這裡）
-│   ├── acquire-codebase-knowledge/  # 產出 docs/codebase/ 七份文件（vendored，見下方來源）
+├── skills/                   # 個人 Agent Skills（跨 CLI / IDE 全域共享）
+│   ├── acquire-codebase-knowledge/  # 產出 docs/codebase/ 七份文件（awesome-copilot）
 │   ├── system-design-diagram/       # Mermaid 架構 / 系統設計圖
-│   └── presentation-deck/           # 簡報：先選 PPTX / HTML 與模板；原生形狀流程圖（scripts/pptx_kit.py）
+│   ├── project-verification/        # 專案驗證 CLI + docs/feature-map.md（Lauren Tan / pstack 思路）
+│   ├── karpathy-guidelines/         # 4 大編碼心法：思考先於編碼、極簡、手術刀式修改、目標驅動（Karpathy）
+│   ├── diagnosing-bugs/             # 系統化反饋循環除錯與回歸測試（Matt Pocock）
+│   ├── grilling/                    # 決策樹高壓訪談與架構決策收斂（Matt Pocock）
+│   ├── codebase-design/             # 深層模組設計、乾淨縫隙與可測試性（Matt Pocock）
+│   ├── code-review/                 # 雙軸 Code Review：規範遵守 vs 規格實現（Matt Pocock）
+│   ├── pr/                          # 高信號 PR 描述與影響範圍分析（Matt Pocock）
+│   ├── tdd/                         # 實用 TDD、垂直切片與介面縫隙驗證（Matt Pocock）
+│   ├── verification-loop/           # 六階段驗證迴圈：Build/Type/Lint/Test/Security/Diff（ECC）
+│   ├── conventional-commit-review/  # 規範化提交訊息審查（ECC）
+│   ├── cpp-coding-standards/        # 現代 C++ Core Guidelines 編碼規範（ECC）
+│   └── python-testing/              # pytest / TDD / fixtures / mocking 測試實踐（ECC）
 ├── agents/codex/*.toml       # Codex subagents（~/.codex/agents；ECC Codex plugin 不含 agents）
 ├── claude/                   # Claude Code
-│   ├── settings.json         #   ~/.claude/settings.json（權限、ruff hook）
+│   ├── settings.json         #   ~/.claude/settings.json（權限、hooks）
+│   ├── hooks/py_guard.py     #   PostToolUse: ruff 修不掉的錯誤回報給 agent；Stop: 改過 .py 就跑 pytest，失敗擋下
 │   ├── CLAUDE.md             #   ~/.claude/CLAUDE.md（@import AGENTS.md）
 │   └── mcp.json              #   .mcp.json 格式；install.sh 以 `claude mcp add-json -s user` 註冊
 ├── codex/config.toml         # ~/.codex/config.toml（Codex 只支援 TOML）
-├── agy/rules/                # agy / Antigravity workspace rules（複製到 <repo>/.agents/rules/）
+├── tools/sync_rules.py       # 由 AGENTS.md 產生 agy / Cursor 的 general rules（install.sh 自動執行；`--check` 檢查是否過期）
+├── agy/rules/                # agy / Antigravity workspace rules（general.md 為產生檔；複製到 <repo>/.agents/rules/）
 ├── ide/
 │   ├── vscode/               #   settings.json / mcp.json / extensions.json
 │   └── cursor/               #   mcp.json (~/.cursor/mcp.json) + rules/*.mdc
@@ -79,8 +92,9 @@ ECC 不複製進本 repo，由各 AI 原生機制安裝；升級只改 `ECC_VERS
 `include` / `exclude`（如 `lang:python`、`framework:django`、`capability:security`），所有專案層 AI 同步套用。
 
 注意：
-- ECC 的 GateGuard hook（Claude）會在首次寫檔前要求說明；嫌干擾可在 `claude/settings.json` 的 `env` 加 `"ECC_GATEGUARD": "off"`。
-- ECC 自帶 `chrome-devtools` MCP；若不需要，安裝前 `export ECC_DISABLED_MCPS=chrome-devtools`。
+- ECC 的 GateGuard hook 只要求文字說明、不驗證任何事，已在 `claude/settings.json` 的 `env` 以 `ECC_GATEGUARD=off` 關閉；實際檢查由 `claude/hooks/py_guard.py` 負責。
+- ECC 自帶 `chrome-devtools` MCP，與 Playwright MCP 重疊。`ECC_DISABLED_MCPS=chrome-devtools`（已設於 settings `env`）只影響 ECC install/sync；Claude plugin 內的要用 `/mcp` 手動停用 `plugin:ecc:chrome-devtools`。
+- ECC Claude plugin 會載入全部 skills / agents（`ecc-install.json` 的 profile 只作用於專案層 target）；與 `skills/` 同名者以 `ecc:` 命名空間並存。
 - 專案層 adapter 會寫入 `.cursor/`、`.agents/`，要決定是否 commit；agy / Antigravity 的 `.agents/` 不可被 `.gitignore` 忽略，否則不會載入。
 - 個人 skills 與 ECC skills 同名不衝突：Claude / Codex 中 ECC 以 `ecc:` 命名空間載入。
 
@@ -90,6 +104,14 @@ ECC 不複製進本 repo，由各 AI 原生機制安裝；升級只改 `ECC_VERS
 - **Codex 沒有 JSON 設定**：官方只吃 `config.toml`。
 - **VS Code 系 IDE 共用 settings**：Cursor、Antigravity 都是 VS Code fork，`ide/vscode/settings.json` 可直接貼到它們的 User settings（WSL 下位於 Windows 端 `%APPDATA%\<Code|Cursor|Antigravity>\User\settings.json`）。
 - **新增 MCP server**：先改 `mcp/servers.json`，再同步到 `claude/mcp.json`、`codex/config.toml`、`ide/*/` 各檔（注意欄位名差異，見上表）；agy 由 `install.sh` 直接讀 `mcp/servers.json`，免改。
+- **規則優先做成檢查**（Lauren Tan / pstack 思路）：能機械判斷的規則放 ruff / hook / 測試，`AGENTS.md` 只留需要判斷力的部分。
+  `claude/hooks/py_guard.py` 依專案 ruff config 檢查（無則用 `~/.config/ruff/ruff.toml` ← `../ruff/ruff.toml`，由 `install.sh claude` 連結），
+  Stop 時最多擋 3 次避免卡死；暫停用 `PY_GUARD_DISABLE=1`。測試：`uvx pytest claude/hooks`。
+- **改 `AGENTS.md` 後**：跑 `python3 tools/sync_rules.py`（或重跑 `install.sh`）；測試 `uvx pytest tools`。
 - **新增 skill**：在 `skills/<name>/SKILL.md` 加 frontmatter（`name`、`description`），重跑 `./install.sh`。
-- **Vendored skill**：`skills/acquire-codebase-knowledge` 複製自 [github/awesome-copilot](https://github.com/github/awesome-copilot/tree/main/skills/acquire-codebase-knowledge)（MIT，commit `143a3d9`，v1.3）；更新時重新複製該目錄。與 ECC 的 `codebase-onboarding` 功能相近，差在它會產出固定七份 `docs/codebase/*.md`。
+- **Vendored skills 來源**：
+  - `skills/acquire-codebase-knowledge`：來自 [github/awesome-copilot](https://github.com/github/awesome-copilot)
+  - `skills/karpathy-guidelines`：來自 [multica-ai/andrej-karpathy-skills](https://github.com/multica-ai/andrej-karpathy-skills)
+  - `skills/diagnosing-bugs`, `grilling`, `codebase-design`, `code-review`, `pr`, `tdd`：來自 [mattpocock/skills](https://github.com/mattpocock/skills)
+  - `skills/verification-loop`, `conventional-commit-review`, `cpp-coding-standards`, `python-testing`：來自 [affaan-m/ecc](https://github.com/affaan-m/ecc)（做為全域跨工具直接調用的通用技能）
 - agy / Antigravity IDE 共用 `~/.gemini/config/`，`./install.sh agy` 一次設定兩者；專案的 `.agents/` 若被 `.gitignore` 忽略，rules / skills 不會載入。

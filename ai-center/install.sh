@@ -36,6 +36,8 @@ link_dir_items() { # link each child of <src_dir> into <dest_dir>
 }
 
 common() {
+  # Regenerate agy / Cursor rules from AGENTS.md before anything links them.
+  run python3 "$SRC/tools/sync_rules.py"
   link "$SRC" "$HOME/.config/ai-center"
   # Shared Agent Skills path (Codex reads ~/.agents/skills)
   link_dir_items "$SRC/skills" "$HOME/.agents/skills"
@@ -45,6 +47,9 @@ claude() {
   link "$SRC/claude/settings.json" "$HOME/.claude/settings.json"
   link "$SRC/claude/CLAUDE.md"     "$HOME/.claude/CLAUDE.md"
   link_dir_items "$SRC/skills"         "$HOME/.claude/skills"
+  # Global ruff fallback (used only when a project has no ruff config) so the
+  # py_guard PostToolUse hook enforces the same rules everywhere.
+  link "$(dirname "$SRC")/ruff/ruff.toml" "$HOME/.config/ruff/ruff.toml"
   # User-scope MCP lives in ~/.claude.json (managed by the CLI), so register via CLI.
   # `command` / `type -P`: this function is itself named claude; a bare `claude` recurses.
   if type -P claude >/dev/null; then

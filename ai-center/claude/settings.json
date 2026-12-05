@@ -4,6 +4,10 @@
     "commit": "",
     "pr": ""
   },
+  "env": {
+    "ECC_GATEGUARD": "off",
+    "ECC_DISABLED_MCPS": "chrome-devtools"
+  },
   "permissions": {
     "allow": [
       "Bash(git status:*)",
@@ -49,8 +53,19 @@
         "hooks": [
           {
             "type": "command",
-            "command": "f=$(python3 -c 'import json,sys; print(json.load(sys.stdin).get(\"tool_input\", {}).get(\"file_path\", \"\"))'); case \"$f\" in *.py) command -v ruff >/dev/null && ruff format -q \"$f\" && ruff check -q --fix \"$f\" ;; esac; exit 0",
-            "timeout": 30
+            "command": "python3 \"$HOME/.config/ai-center/claude/hooks/py_guard.py\" post-edit",
+            "timeout": 60
+          }
+        ]
+      }
+    ],
+    "Stop": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python3 \"$HOME/.config/ai-center/claude/hooks/py_guard.py\" stop",
+            "timeout": 300
           }
         ]
       }
